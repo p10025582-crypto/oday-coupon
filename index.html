@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ODAY 庄美店 五折券領取</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; margin: 0; background: #f2f7f7; color: #173a3a; }
+  .card { max-width: 420px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 28px 22px; box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
+  .store { color: #0f766e; font-weight: 700; letter-spacing: 1px; }
+  h1 { font-size: 26px; margin: 10px 0 6px; }
+  .sub { color: #557; font-size: 15px; line-height: 1.6; }
+  button { width: 100%; padding: 16px; margin-top: 20px; border: 0; border-radius: 12px; background: #ffc400; color: #3a2c00; font-size: 18px; font-weight: 800; cursor: pointer; }
+  button:disabled { background: #ddd; color: #888; }
+  .code { font-size: 30px; font-weight: 900; letter-spacing: 3px; background: #fff8e1; border: 2px dashed #ffc400; border-radius: 12px; padding: 16px 8px; margin-top: 20px; word-break: break-all; }
+  .note { font-size: 13px; color: #789; line-height: 1.7; margin-top: 16px; text-align: left; }
+  #msg { margin-top: 16px; font-size: 15px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="store">ODAY 日式自助洗衣｜庄美店</div>
+  <h1>一次洗三台，送五折券</h1>
+  <div class="sub">每位顧客限領 2 次<br>領取後下次電子支付時輸入折扣碼折抵</div>
+  <button id="claimBtn" disabled>載入中…</button>
+  <div id="result"></div>
+  <div id="msg"></div>
+  <div class="note">
+    使用方式：電子支付結帳時輸入折扣碼，享五折優惠，每組碼限用一次、用過失效。<br>
+    活動期間與使用限制依門市公告，店家保留活動調整權利。
+  </div>
+</div>
+<script>
+  var LIFF_ID = '2013390754-v1GPEiNF';
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzVwkMbl3cBsphNJlq57VeiX96jpfhXxpFffwLm8Dm-VHZ0QmuTh6M-XjjbYnlSYU6l/exec';
+  var btn = document.getElementById('claimBtn');
+  var msg = document.getElementById('msg');
+  var result = document.getElementById('result');
+  var idToken = null;
+
+  function api(action) {
+    return fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, idToken: idToken })
+    }).then(function(r) { return r.json(); }).then(function(data) {
+      if (!data.ok) throw new Error(data.error || '系統錯誤');
+      return data.result;
+    });
+  }
+
+  function showCodes(codes, remaining) {
+    if (codes.length) {
+      result.innerHTML = codes.map(function(c){ return '<div class="code">' + c + '</div>'; }).join('');
+    }
+    if (remaining <= 0) {
+      btn.disabled = true;
+      btn.textContent = '已領滿 2 次';
+    } else {
+      btn.disabled = false;
+      btn.textContent = '領取五折券（還可領 ' + remaining + ' 次）';
+    }
+  }
+
+  function refresh() {
+    return api('my').then(function(r) { showCodes(r.codes, r.remaining); });
+  }
+
+  setTimeout(function() {
+    if (!idToken && btn.disabled) msg.textContent = '載入逾時，請關閉後從 LINE 重新開啟領券連結';
+  }, 15000);
+
+  liff.init({ liffId: LIFF_ID }).then(function() {
+    if (!liff.isLoggedIn()) { liff.login(); return; }
+    idToken = liff.getIDToken();
+    if (!idToken) { msg.textContent = '無法取得 LINE 身分，請關閉後重新開啟'; return; }
+    refresh().catch(function(e) { msg.textContent = '查詢失敗：' + e.message; });
+  }).catch(function(err) {
+    msg.textContent = 'LINE 初始化失敗：' + (err && err.message ? err.message : err);
+  });
+
+  btn.addEventListener('click', function() {
+    if (!idToken) return;
+    btn.disabled = true;
+    btn.textContent = '領取中…';
+    api('claim').then(function(r) {
+      if (r.ok) {
+        msg.textContent = '領取成功！請截圖保存你的折扣碼';
+        return refresh();
+      }
+      msg.textContent = r.message;
+      btn.disabled = false;
+      btn.textContent = '領取五折券';
+    }).catch(function(e) {
+      msg.textContent = e.message;
+      btn.disabled = false;
+      btn.textContent = '領取五折券';
+    });
+  });
+</script>
+</body>
+</html>
