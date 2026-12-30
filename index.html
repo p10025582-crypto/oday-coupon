@@ -23,7 +23,7 @@ img.teach{width:100%;border-radius:14px}
 <div id="pick">
 <button class="batch" id="b1" disabled><b>第一週</b> 1/4(一)–1/8(五)<span class="left" id="l1">載入中</span></button><div class="got" id="got1"></div>
 <button class="batch" id="b2" disabled><b>第二週</b> 1/11(一)–1/15(五)<span class="left" id="l2">載入中</span></button><div class="got" id="got2"></div>
-<p class="sub">請選擇使用區間，領完的區間無法選取</p><p class="sub">🎆 新的一年，洗出新氣象 🎆<br>數量有限，領完為止</p>
+<p class="sub">請選擇使用區間，領完的區間無法選取<br>之後隨時點 LINE 對話裡的領券連結，就能查看已領的折扣碼紀錄</p><p class="sub">🎆 新的一年，洗出新氣象 🎆<br>數量有限，領完為止</p>
 </div>
 <p class="sub">使用方式：支付畫面點「輸入優惠碼」貼上即可</p><img class="teach" src="teach.png" alt="輸入優惠碼教學"><p class="sub">平日離峰 9 折＋8 折券，雙重優惠！</p><a class="review" href="https://search.google.com/local/writereview?placeid=ChIJ2dsnFQAXaTQR7AZZ0d1Gu7k">喜歡我們的話，歡迎給個 Google 評論</a>
 <p id="msg"></p>
@@ -50,7 +50,7 @@ function loadMine(){api('my').then(function(r){if(!r.ok||!r.result)return;var it
 function claim(batch){document.getElementById('msg').textContent='領取中…';
  document.getElementById('b1').disabled=true;document.getElementById('b2').disabled=true;
  api('claim',{batch:batch}).then(function(r){var res=r.result||{};
-  if(res.ok){myTotal++;showCode(batch,res.code);if(liff.isInClient()){liff.sendMessages([{type:'text',text:'🎆 Oday庄美店回饋 8折券\n使用期間：'+periods[batch]+'\n折扣碼：'+res.code+'\n電子支付時輸入折扣碼即可，平日離峰再享9折，雙重優惠！'}]).catch(function(){});}
+  if(res.ok){myTotal++;showCode(batch,res.code);
    document.getElementById('msg').textContent=myTotal>=2?'已領滿 2 張，記得在期間內使用！':'領取成功！還可以再領 1 張';}
   else{document.getElementById('msg').textContent=res.message||r.error||'領取失敗，請稍後再試';}
   refresh();});}
