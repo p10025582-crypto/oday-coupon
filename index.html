@@ -16,24 +16,16 @@ h1{font-size:27px;text-align:center;color:#ffd76a;text-shadow:0 2px 0 #7a0515;ma
 .btn{display:block;width:100%;padding:16px;margin:14px 0;border:0;border-radius:14px;background:linear-gradient(90deg,#f5c542,#ffd76a);color:#8f0a1e;font-size:18px;font-weight:900}
 img.teach{width:100%;border-radius:14px}
 .review{display:block;text-align:center;padding:14px;border:1px solid #d4a017;border-radius:14px;background:#fff8ec;color:#5a1a08;text-decoration:none}
-#msg{text-align:center;line-height:1.7}
+#msg{text-align:center;line-height:1.7}.got{display:none;background:#fff8ec;border:2px dashed #d4a017;border-radius:14px;padding:12px;margin:-6px 0 14px;text-align:center;color:#5a1a08}.got .code{border:0;background:transparent;padding:6px;font-size:28px}.got .btn{margin:8px 0 4px;padding:11px}.period{font-weight:700;color:#8f0a1e}
 </style></head><body><div class="card"><div class="fw" style="top:2px;left:4px">🎆</div><div class="fw" style="top:8px;right:6px;font-size:34px">🎇</div><div class="fw" style="top:64px;right:44px;font-size:20px">✨</div><div class="fw" style="top:70px;left:40px;font-size:18px">✨</div>
 <div class="badge">🧨 2027 新年好康 🧨</div><h1>Oday庄美店回饋</h1>
 <p class="sub">到店消費回饋 <b>平日 8 折券</b><br>平日離峰 9 折＋折價券，雙重優惠！<br>限電子支付・每人限領 2 次</p>
 <div id="pick">
-<button class="batch" id="b1" disabled><b>第一週</b> 1/4(一)–1/8(五)<span class="left" id="l1">載入中</span></button>
-<button class="batch" id="b2" disabled><b>第二週</b> 1/11(一)–1/15(五)<span class="left" id="l2">載入中</span></button>
+<button class="batch" id="b1" disabled><b>第一週</b> 1/4(一)–1/8(五)<span class="left" id="l1">載入中</span></button><div class="got" id="got1"></div>
+<button class="batch" id="b2" disabled><b>第二週</b> 1/11(一)–1/15(五)<span class="left" id="l2">載入中</span></button><div class="got" id="got2"></div>
 <p class="sub">請選擇使用區間，領完的區間無法選取</p><p class="sub">🎆 新的一年，洗出新氣象 🎆<br>數量有限，領完為止</p>
 </div>
-<div id="done" style="display:none">
-<p class="sub" id="doneTitle">領取成功！</p>
-<div class="code" id="code"></div>
-<button class="btn" id="copyBtn">一鍵複製優惠碼</button>
-<p class="sub">使用方式：支付畫面點「輸入優惠碼」貼上即可</p>
-<img class="teach" src="teach.png" alt="輸入優惠碼教學">
-<p class="sub">平日離峰 9 折＋8 折券，雙重優惠！</p>
-<a class="review" href="https://search.google.com/local/writereview?placeid=ChIJ2dsnFQAXaTQR7AZZ0d1Gu7k">喜歡我們的話，歡迎給個 Google 評論</a>
-</div>
+<p class="sub">使用方式：支付畫面點「輸入優惠碼」貼上即可</p><img class="teach" src="teach.png" alt="輸入優惠碼教學"><p class="sub">平日離峰 9 折＋8 折券，雙重優惠！</p><a class="review" href="https://search.google.com/local/writereview?placeid=ChIJ2dsnFQAXaTQR7AZZ0d1Gu7k">喜歡我們的話，歡迎給個 Google 評論</a>
 <p id="msg"></p>
 </div><script>
 var LIFF_ID='2013390754-v1GPEiNF';
@@ -41,25 +33,31 @@ var API_URL='https://script.google.com/macros/s/AKfycbzVwkMbl3cBsphNJlq57VeiX96j
 var idToken='';
 function api(action,extra){var b={action:action,idToken:idToken};for(var k in extra)b[k]=extra[k];
  return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+var myTotal=0;var periods={1:'1/4(一)–1/8(五)',2:'1/11(一)–1/15(五)'};
+function showCode(batch,code){var box=document.getElementById('got'+batch);box.style.display='block';
+ var div=document.createElement('div');
+ div.innerHTML='<div class="period">已領取・使用期間 '+periods[batch]+'</div><div class="code"></div><button class="btn">一鍵複製優惠碼</button>';
+ div.querySelector('.code').textContent=code;
+ div.querySelector('.btn').onclick=function(){var b=this;navigator.clipboard.writeText(code).then(function(){b.textContent='已複製！';});};
+ box.appendChild(div);}
 function refresh(){api('status').then(function(r){if(!r.ok)return;var left=r.result.remaining;
  [1,2].forEach(function(n){var btn=document.getElementById('b'+n),lab=document.getElementById('l'+n);
-  if(left[String(n)]>0){btn.disabled=false;lab.textContent='剩 '+left[String(n)]+' 張';}
+  if(myTotal>=2){btn.disabled=true;lab.textContent='已領滿 2 張';}
+  else if(left[String(n)]>0){btn.disabled=false;lab.textContent='剩 '+left[String(n)]+' 張';}
   else{btn.disabled=true;lab.textContent='已領完';}});});}
+function loadMine(){api('my').then(function(r){if(!r.ok||!r.result)return;var items=r.result.items||[];
+ myTotal=items.length;items.forEach(function(it){showCode(it.batch,it.code);});refresh();});}
 function claim(batch){document.getElementById('msg').textContent='領取中…';
+ document.getElementById('b1').disabled=true;document.getElementById('b2').disabled=true;
  api('claim',{batch:batch}).then(function(r){var res=r.result||{};
-  if(res.ok){document.getElementById('pick').style.display='none';
-   document.getElementById('done').style.display='block';
-   document.getElementById('code').textContent=res.code;
-   document.getElementById('doneTitle').textContent='領取成功！使用區間：'+(batch==1?'1/4(一)–1/8(五)':'1/11(一)–1/15(五)');
-   document.getElementById('msg').textContent='';}
-  else{document.getElementById('msg').textContent=res.message||r.error||'領取失敗，請稍後再試';refresh();}});}
+  if(res.ok){myTotal++;showCode(batch,res.code);if(liff.isInClient()){liff.sendMessages([{type:'text',text:'🎆 Oday庄美店回饋 8折券\n使用期間：'+periods[batch]+'\n折扣碼：'+res.code+'\n電子支付時輸入折扣碼即可，平日離峰再享9折，雙重優惠！'}]).catch(function(){});}
+   document.getElementById('msg').textContent=myTotal>=2?'已領滿 2 張，記得在期間內使用！':'領取成功！還可以再領 1 張';}
+  else{document.getElementById('msg').textContent=res.message||r.error||'領取失敗，請稍後再試';}
+  refresh();});}
 document.getElementById('b1').onclick=function(){claim(1);};
 document.getElementById('b2').onclick=function(){claim(2);};
-document.getElementById('copyBtn').onclick=function(){
- navigator.clipboard.writeText(document.getElementById('code').textContent).then(function(){
-  document.getElementById('copyBtn').textContent='已複製！';});};
 liff.init({liffId:LIFF_ID}).then(function(){
  if(!liff.isLoggedIn()){liff.login();return;}
- idToken=liff.getIDToken();refresh();
+ idToken=liff.getIDToken();loadMine();
 }).catch(function(){document.getElementById('msg').textContent='載入失敗，請從 LINE 重新開啟';});
 </script></body></html>
