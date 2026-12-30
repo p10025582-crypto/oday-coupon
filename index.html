@@ -1,103 +1,65 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="utf-8">
+<html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ODAY 庄美店 五折券領取</title>
+<title>Oday庄美店回饋 領券</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
-  body { font-family: -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif; margin: 0; background: #f2f7f7; color: #173a3a; }
-  .card { max-width: 420px; margin: 24px auto; background: #fff; border-radius: 16px; padding: 28px 22px; box-shadow: 0 4px 20px rgba(0,0,0,.08); text-align: center; }
-  .store { color: #0f766e; font-weight: 700; letter-spacing: 1px; }
-  h1 { font-size: 26px; margin: 10px 0 6px; }
-  .sub { color: #557; font-size: 15px; line-height: 1.6; }
-  button { width: 100%; padding: 16px; margin-top: 20px; border: 0; border-radius: 12px; background: #ffc400; color: #3a2c00; font-size: 18px; font-weight: 800; cursor: pointer; }
-  button:disabled { background: #ddd; color: #888; }
-  .code { font-size: 30px; font-weight: 900; letter-spacing: 3px; background: #fff8e1; border: 2px dashed #ffc400; border-radius: 12px; padding: 16px 8px; margin-top: 20px; word-break: break-all; }
-  .note { font-size: 13px; color: #789; line-height: 1.7; margin-top: 16px; text-align: left; }
-  #msg { margin-top: 16px; font-size: 15px; line-height: 1.6; }
-</style>
-</head>
-<body>
-<div class="card">
-  <div class="store">ODAY 日式自助洗衣｜庄美店</div>
-  <h1>一次洗三台，送五折券</h1>
-  <div class="sub">每位顧客限領 2 次<br>領取後下次電子支付時輸入折扣碼折抵</div>
-  <button id="claimBtn" disabled>載入中…</button>
-  <div id="result"></div>
-  <div id="msg"></div>
-  <div class="note">
-    使用方式：電子支付結帳時輸入折扣碼，享五折優惠，每組碼限用一次、用過失效。<br>
-    活動期間與使用限制依門市公告，店家保留活動調整權利。
-  </div>
+body{font-family:-apple-system,'PingFang TC','Microsoft JhengHei',sans-serif;margin:0;background:#e8f6fb;color:#123}
+.card{max-width:480px;margin:0 auto;padding:24px 20px}
+h1{font-size:26px;text-align:center}
+.sub{text-align:center;color:#456;line-height:1.7}
+.batch{display:block;width:100%;padding:18px;margin:14px 0;border:2px solid #06c755;border-radius:16px;background:#fff;font-size:18px;text-align:left}
+.batch:disabled{border-color:#bbb;color:#999}
+.batch b{font-size:20px}
+.left{float:right;color:#e11d48;font-weight:700}
+.code{font-size:30px;font-weight:800;letter-spacing:3px;text-align:center;padding:16px;border:2px dashed #e11d48;border-radius:16px;color:#e11d48;background:#fff}
+.btn{display:block;width:100%;padding:16px;margin:14px 0;border:0;border-radius:14px;background:#1e2a5a;color:#fff;font-size:18px;font-weight:700}
+img.teach{width:100%;border-radius:14px}
+.review{display:block;text-align:center;padding:14px;border:1px solid #ccd;border-radius:14px;background:#fff;color:#123;text-decoration:none}
+#msg{text-align:center;line-height:1.7}
+</style></head><body><div class="card">
+<h1>Oday庄美店回饋</h1>
+<p class="sub">到店消費回饋 <b>平日 8 折券</b><br>平日離峰 9 折＋折價券，雙重優惠！<br>限電子支付・每人限領 2 次</p>
+<div id="pick">
+<button class="batch" id="b1" disabled><b>第一週</b> 1/4(一)–1/8(五)<span class="left" id="l1">載入中</span></button>
+<button class="batch" id="b2" disabled><b>第二週</b> 1/11(一)–1/15(五)<span class="left" id="l2">載入中</span></button>
+<p class="sub">請選擇使用區間，領完的區間無法選取</p>
 </div>
-<script>
-  var LIFF_ID = '2013390754-v1GPEiNF';
-  var API_URL = 'https://script.google.com/macros/s/AKfycbzVwkMbl3cBsphNJlq57VeiX96jpfhXxpFffwLm8Dm-VHZ0QmuTh6M-XjjbYnlSYU6l/exec';
-  var btn = document.getElementById('claimBtn');
-  var msg = document.getElementById('msg');
-  var result = document.getElementById('result');
-  var idToken = null;
-
-  function api(action) {
-    return fetch(API_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: action, idToken: idToken })
-    }).then(function(r) { return r.json(); }).then(function(data) {
-      if (!data.ok) throw new Error(data.error || '系統錯誤');
-      return data.result;
-    });
-  }
-
-  function showCodes(codes, remaining) {
-    if (codes.length) {
-      result.innerHTML = codes.map(function(c){ return '<div class="code">' + c + '</div>'; }).join('');
-    }
-    if (remaining <= 0) {
-      btn.disabled = true;
-      btn.textContent = '已領滿 2 次';
-    } else {
-      btn.disabled = false;
-      btn.textContent = '領取五折券（還可領 ' + remaining + ' 次）';
-    }
-  }
-
-  function refresh() {
-    return api('my').then(function(r) { showCodes(r.codes, r.remaining); });
-  }
-
-  setTimeout(function() {
-    if (!idToken && btn.disabled) msg.textContent = '載入逾時，請關閉後從 LINE 重新開啟領券連結';
-  }, 15000);
-
-  liff.init({ liffId: LIFF_ID }).then(function() {
-    if (!liff.isLoggedIn()) { liff.login(); return; }
-    idToken = liff.getIDToken();
-    if (!idToken) { msg.textContent = '無法取得 LINE 身分，請關閉後重新開啟'; return; }
-    refresh().catch(function(e) { msg.textContent = '查詢失敗：' + e.message; });
-  }).catch(function(err) {
-    msg.textContent = 'LINE 初始化失敗：' + (err && err.message ? err.message : err);
-  });
-
-  btn.addEventListener('click', function() {
-    if (!idToken) return;
-    btn.disabled = true;
-    btn.textContent = '領取中…';
-    api('claim').then(function(r) {
-      if (r.ok) {
-        msg.textContent = '領取成功！請截圖保存你的折扣碼';
-        return refresh();
-      }
-      msg.textContent = r.message;
-      btn.disabled = false;
-      btn.textContent = '領取五折券';
-    }).catch(function(e) {
-      msg.textContent = e.message;
-      btn.disabled = false;
-      btn.textContent = '領取五折券';
-    });
-  });
-</script>
-</body>
-</html>
+<div id="done" style="display:none">
+<p class="sub" id="doneTitle">領取成功！</p>
+<div class="code" id="code"></div>
+<button class="btn" id="copyBtn">一鍵複製優惠碼</button>
+<p class="sub">使用方式：支付畫面點「輸入優惠碼」貼上即可</p>
+<img class="teach" src="teach.png" alt="輸入優惠碼教學">
+<p class="sub">平日離峰 9 折＋8 折券，雙重優惠！</p>
+<a class="review" href="https://search.google.com/local/writereview?placeid=ChIJ2dsnFQAXaTQR7AZZ0d1Gu7k">喜歡我們的話，歡迎給個 Google 評論</a>
+</div>
+<p id="msg"></p>
+</div><script>
+var LIFF_ID='2013390754-v1GPEiNF';
+var API_URL='https://script.google.com/macros/s/AKfycbzVwkMbl3cBsphNJlq57VeiX96jpfhXxpFffwLm8Dm-VHZ0QmuTh6M-XjjbYnlSYU6l/exec';
+var idToken='';
+function api(action,extra){var b={action:action,idToken:idToken};for(var k in extra)b[k]=extra[k];
+ return fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(b)}).then(function(r){return r.json();});}
+function refresh(){api('status').then(function(r){if(!r.ok)return;var left=r.result.remaining;
+ [1,2].forEach(function(n){var btn=document.getElementById('b'+n),lab=document.getElementById('l'+n);
+  if(left[String(n)]>0){btn.disabled=false;lab.textContent='剩 '+left[String(n)]+' 張';}
+  else{btn.disabled=true;lab.textContent='已領完';}});});}
+function claim(batch){document.getElementById('msg').textContent='領取中…';
+ api('claim',{batch:batch}).then(function(r){var res=r.result||{};
+  if(res.ok){document.getElementById('pick').style.display='none';
+   document.getElementById('done').style.display='block';
+   document.getElementById('code').textContent=res.code;
+   document.getElementById('doneTitle').textContent='領取成功！使用區間：'+(batch==1?'1/4(一)–1/8(五)':'1/11(一)–1/15(五)');
+   document.getElementById('msg').textContent='';}
+  else{document.getElementById('msg').textContent=res.message||r.error||'領取失敗，請稍後再試';refresh();}});}
+document.getElementById('b1').onclick=function(){claim(1);};
+document.getElementById('b2').onclick=function(){claim(2);};
+document.getElementById('copyBtn').onclick=function(){
+ navigator.clipboard.writeText(document.getElementById('code').textContent).then(function(){
+  document.getElementById('copyBtn').textContent='已複製！';});};
+liff.init({liffId:LIFF_ID}).then(function(){
+ if(!liff.isLoggedIn()){liff.login();return;}
+ idToken=liff.getIDToken();refresh();
+}).catch(function(){document.getElementById('msg').textContent='載入失敗，請從 LINE 重新開啟';});
+</script></body></html>
